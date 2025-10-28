@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Value Extractor</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <h1>JSON Value Extractor</h1>
+        <div class="input-group">
+            <label for="jsonInput">Enter JSON Array:</label>
+            <textarea id="jsonInput" placeholder="[{\" name\": \"value1\"}, {\"name\": \"value2\"}]"></textarea>
+        </div>
+        <div class="input-group">
+            <label for="keyInput">Enter Key:</label>
+            <input type="text" id="keyInput" placeholder="name">
+        </div>
+        <button id="extractButton">Extract Values</button>
+        <div class="result">
+            <h2>Results:</h2>
+            <ul id="resultList"></ul>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+
+</html>
