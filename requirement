@@ -1,0 +1,38 @@
+deviceSecret})
+Device Connectivity Management
+milliseconds.
+For example, if the following parameter values are used for mqttClientId,
+–
+clientId=id123456
+–
+securemode=2 for static authentication
+–
+sighmethod=sha256
+–
+timestamp=1234567890
+The mqttClientId in this case would be: id123456|securemode=2, signmethod=sha256, timestamp=1234567890|
+•
+mqttUsername: It is a concatenation of deviceKey, “&”, and productKey.
+–
+deviceKey: Device key of a product..
+–
+productKey: Product key of a product.
+–
+For example, if the deviceKey is abcdefg and the productKey is 1234567, the mqttUsername in this case would be abcdefg&1234567.
+•
+mqttPassword: For static authentication, it is a string concatenated by content and deviceSecret. the SHA256 algorithm to generate a new string from this concatenation and turn the new string into upper case letters.
+–
+content: It is concatenated by the clientId and its value, the deviceKey and its value, the productKey and its value, and the timestamp and its value. The parameter names must be sorted in alphabetical order and concatenated without concatenation symbols.
+For example, if the following parameter values are used for content,
+•
+clientId = id123456
+•
+deviceKey = dK987654
+•
+productKey = pK11111
+•
+timestamp = 1234567890
+–
+The content in this case would be:
+clientIdid123456deviceKeydK987654productKeypK11111timestamp1234567890
+mqttPassword=toUpperCase(sha256(clientIdid123456deviceKeydK987654productKeypK11111timestamp1234567890))

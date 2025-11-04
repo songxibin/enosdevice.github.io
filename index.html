@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simple Data Processor</title>
+    <title>Developer Tools</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -24,12 +24,45 @@
             border-radius: 8px;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
             width: 100%;
-            max-width: 600px;
+            max-width: 800px;
         }
 
         h1 {
             color: #444;
             text-align: center;
+        }
+
+        /* Tab navigation */
+        .tab-nav {
+            display: flex;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border: none;
+            background-color: transparent;
+            font-size: 1rem;
+            font-weight: 500;
+            color: #555;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            /* Align with container border */
+        }
+
+        .tab-button.active {
+            color: #007bff;
+            border-bottom-color: #007bff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
         }
 
         textarea {
@@ -38,7 +71,6 @@
             border-radius: 4px;
             border: 1px solid #ddd;
             font-size: 1rem;
-            margin-bottom: 1rem;
             box-sizing: border-box;
             /* Ensures padding doesn't affect width */
         }
@@ -56,7 +88,7 @@
         .input-group input {
             width: 100%;
             padding: 0.5rem;
-            border: 1px solid #ddd;
+            border: 1px solid #ccc;
             border-radius: 4px;
         }
 
@@ -103,60 +135,160 @@
             white-space: pre-wrap;
             /* Helps with wrapping long strings */
         }
+
+        /* Styles for JSON extractor */
+        .result {
+            margin-top: 1.5rem;
+        }
+
+        .result h2 {
+            color: #444;
+        }
+
+        .result ul {
+            list-style-type: none;
+            padding: 0;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            padding: 1rem;
+        }
+
+        .result li {
+            padding: 0.5rem;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .result li:last-child {
+            border-bottom: none;
+        }
     </style>
 </head>
 
 <body>
-
     <div class="container">
-        <h1>MQTT Credential Generator</h1>
+        <h1>Developer Tools</h1>
 
-        <div class="input-group">
-            <label for="clientId">Client ID</label>
-            <input type="text" id="clientId" placeholder="e.g., id123456">
-        </div>
-        <div class="input-group">
-            <label for="productKey">Product Key</label>
-            <input type="text" id="productKey" placeholder="e.g., pK11111">
-        </div>
-        <div class="input-group">
-            <label for="deviceKey">Device Key</label>
-            <input type="text" id="deviceKey" placeholder="e.g., dK987654">
-        </div>
-        <div class="input-group">
-            <label for="deviceSecret">Device Secret</label>
-            <input type="text" id="deviceSecret" placeholder="Your device secret">
-        </div>
-        <div class="input-group">
-            <label for="timestamp">Timestamp (milliseconds)</label>
-            <input type="text" id="timestamp" placeholder="e.g., 1234567890">
+        <div class="tab-nav">
+            <button class="tab-button active" data-tab="mqtt-generator">MQTT Credential Generator</button>
+            <button class="tab-button" data-tab="json-extractor">JSON Value Extractor</button>
+            <button class="tab-button" data-tab="sign-generator">Sign Generator</button>
         </div>
 
-        <div class="buttons">
-            <button id="generateBtn">Generate Credentials</button>
+        <!-- MQTT Credential Generator Tab -->
+        <div id="mqtt-generator" class="tab-content active">
+            <div class="input-group">
+                <label for="clientId">Client ID</label>
+                <input type="text" id="clientId" placeholder="e.g., id123456">
+            </div>
+            <div class="input-group">
+                <label for="productKey">Product Key</label>
+                <input type="text" id="productKey" placeholder="e.g., pK11111">
+            </div>
+            <div class="input-group">
+                <label for="deviceKey">Device Key</label>
+                <input type="text" id="deviceKey" placeholder="e.g., dK987654">
+            </div>
+            <div class="input-group">
+                <label for="deviceSecret">Device Secret</label>
+                <input type="text" id="deviceSecret" placeholder="Your device secret">
+            </div>
+            <div class="input-group">
+                <label for="timestamp">Timestamp (milliseconds)</label>
+                <input type="text" id="timestamp" placeholder="e.g., 1234567890">
+            </div>
+
+            <div class="buttons">
+                <button id="generateBtn">Generate Credentials</button>
+            </div>
+
+            <h2>Output:</h2>
+            <div class="output-group">
+                <label for="outputClientId">mqttClientId</label>
+                <pre id="outputClientId"></pre>
+            </div>
+            <div class="output-group">
+                <label for="outputUsername">mqttUsername</label>
+                <pre id="outputUsername"></pre>
+            </div>
+            <div class="output-group">
+                <label for="outputPasswordContent">mqttPassword (Content to be Hashed)</label>
+                <pre id="outputPasswordContent"></pre>
+            </div>
+            <div class="output-group">
+                <label for="outputPasswordFinal">mqttPassword (Final Value)</label>
+                <pre id="outputPasswordFinal"></pre>
+            </div>
         </div>
 
-        <h2>Output:</h2>
-        <div class="output-group">
-            <label for="outputClientId">mqttClientId</label>
-            <pre id="outputClientId"></pre>
+        <!-- JSON Value Extractor Tab -->
+        <div id="json-extractor" class="tab-content">
+            <div class="input-group">
+                <label for="jsonInput">Enter JSON Object or Array:</label>
+                <textarea id="jsonInput"
+                    placeholder="[{&quot;name&quot;: &quot;value1&quot;}, {&quot;name&quot;: &quot;value2&quot;}]"
+                    rows="8"></textarea>
+            </div>
+            <div class="input-group">
+                <label for="keyInput">Enter Key to Extract:</label>
+                <input type="text" id="keyInput" placeholder="name">
+            </div>
+            <div class="buttons">
+                <button id="extractButton">Extract Values</button>
+            </div>
+            <div class="result">
+                <h2>Results:</h2>
+                <ul id="resultList"></ul>
+            </div>
         </div>
-        <div class="output-group">
-            <label for="outputUsername">mqttUsername</label>
-            <pre id="outputUsername"></pre>
-        </div>
-        <div class="output-group">
-            <label for="outputPasswordContent">mqttPassword (Content to be Hashed)</label>
-            <pre id="outputPasswordContent"></pre>
-        </div>
-        <div class="output-group">
-            <label for="outputPasswordFinal">mqttPassword (Final Value)</label>
-            <pre id="outputPasswordFinal"></pre>
+
+        <!-- Sign Generator Tab -->
+        <div id="sign-generator" class="tab-content">
+            <div class="input-group">
+                <label for="sgProductKey">Product Key</label>
+                <input type="text" id="sgProductKey" placeholder="e.g., QXxSQTXf">
+            </div>
+            <div class="input-group">
+                <label for="sgDeviceKey">Device Key</label>
+                <input type="text" id="sgDeviceKey" placeholder="e.g., fYDiBB4XBv">
+            </div>
+            <div class="input-group">
+                <label for="sgDeviceSecret">Device Secret</label>
+                <input type="text" id="sgDeviceSecret" placeholder="Your device secret">
+            </div>
+            <div class="input-group">
+                <label for="sgLifetime">Lifetime (milliseconds)</label>
+                <input type="text" id="sgLifetime" placeholder="Default: 300000">
+            </div>
+
+            <div class="buttons">
+                <button id="generateSignBtn">Generate Sign & Curl Command</button>
+            </div>
+
+            <h2>Output:</h2>
+            <div class="output-group">
+                <pre id="outputCurl"></pre>
+            </div>
         </div>
     </div>
 
     <script>
-        // --- DOM Element References ---
+        // --- Tab Navigation ---
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+
+                tabContents.forEach(content => content.classList.remove('active'));
+                document.getElementById(button.dataset.tab).classList.add('active');
+            });
+        });
+
+
+        // --- MQTT Generator ---
+        // DOM Element References
         const clientIdInput = document.getElementById('clientId');
         const productKeyInput = document.getElementById('productKey');
         const deviceKeyInput = document.getElementById('deviceKey');
@@ -168,7 +300,7 @@
         const outputPasswordContent = document.getElementById('outputPasswordContent');
         const outputPasswordFinal = document.getElementById('outputPasswordFinal');
 
-        // --- Event Listeners ---
+        // Event Listener
         generateBtn.addEventListener('click', async () => {
             // --- 1. Get values from inputs ---
             const params = {
@@ -208,8 +340,7 @@
             outputPasswordFinal.textContent = mqttPassword;
         });
 
-
-        // --- Helper Functions ---
+        // Helper Function
         /**
          * Calculates the SHA-256 hash of a string.
          * Uses the browser's built-in SubtleCrypto API.
@@ -229,8 +360,102 @@
 
             return hashHex;
         }
-    </script>
 
+        // --- JSON Extractor ---
+        // DOM Element References
+        const jsonInput = document.getElementById('jsonInput');
+        const keyInput = document.getElementById('keyInput');
+        const extractButton = document.getElementById('extractButton');
+        const resultList = document.getElementById('resultList');
+
+        // Event Listener
+        extractButton.addEventListener('click', function () {
+            try {
+                const jsonData = JSON.parse(jsonInput.value);
+                let jsonArray;
+
+                if (Array.isArray(jsonData)) {
+                    jsonArray = jsonData;
+                } else if (typeof jsonData === 'object' && jsonData !== null) {
+                    // Find the first array in the object (up to 2 levels deep)
+                    for (const key in jsonData) {
+                        if (Array.isArray(jsonData[key])) {
+                            jsonArray = jsonData[key];
+                            break;
+                        } else if (typeof jsonData[key] === 'object' && jsonData[key] !== null) {
+                            for (const nestedKey in jsonData[key]) {
+                                if (Array.isArray(jsonData[key][nestedKey])) {
+                                    jsonArray = jsonData[key][nestedKey];
+                                    break;
+                                }
+                            }
+                            if (jsonArray) break;
+                        }
+                    }
+                    if (!jsonArray) {
+                        throw new Error('No array found in the JSON object (up to 2 levels deep).');
+                    }
+                } else {
+                    throw new Error('Input is not a valid JSON object or array.');
+                }
+
+                const values = jsonArray.map(item => item[keyInput.value]).filter(value => value !== undefined);
+                resultList.innerHTML = '';
+
+                if (values.length === 0) {
+                    resultList.innerHTML = '<li>No values found for the specified key.</li>';
+                } else {
+                    values.forEach(value => {
+                        const li = document.createElement('li');
+                        li.textContent = value;
+                        resultList.appendChild(li);
+                    });
+                }
+            } catch (error) {
+                resultList.innerHTML = `<li>Error: ${error.message}</li>`;
+            }
+        });
+
+        // --- Sign Generator ---
+        // DOM Element References
+        const sgProductKeyInput = document.getElementById('sgProductKey');
+        const sgDeviceKeyInput = document.getElementById('sgDeviceKey');
+        const sgDeviceSecretInput = document.getElementById('sgDeviceSecret');
+        const sgLifetimeInput = document.getElementById('sgLifetime');
+        const generateSignBtn = document.getElementById('generateSignBtn');
+        const outputCurl = document.getElementById('outputCurl');
+
+        // Event Listener
+        generateSignBtn.addEventListener('click', async () => {
+            const productKey = sgProductKeyInput.value;
+            const deviceKey = sgDeviceKeyInput.value;
+            const deviceSecret = sgDeviceSecretInput.value;
+            const lifetime = sgLifetimeInput.value || '300000'; // Default lifetime
+            const signMethod = 'sha256';
+
+            if (!productKey || !deviceKey || !deviceSecret) {
+                outputCurl.textContent = "Please fill in Product Key, Device Key, and Device Secret.";
+                return;
+            }
+
+            // Concatenation order: deviceKey + value + lifetime + value + productKey + value + signMethod + value
+            const contentToSign = `deviceKey${deviceKey}lifetime${lifetime}productKey${productKey}signMethod${signMethod}`;
+            const finalStringToHash = contentToSign + deviceSecret;
+
+            const signHash = await sha256(finalStringToHash);
+            const sign = signHash.toUpperCase();
+
+            const curlCommand = `curl -X POST -H "Content-Type: application/json" -d '{"signMethod": "${signMethod}", "sign": "${sign}", "lifetime": ${lifetime}}' https://iot-device-broker.dms-uat.hdb.gov.sg/auth/${productKey}/${deviceKey} --insecure`;
+
+            outputCurl.textContent = curlCommand;
+        });
+
+        // Auto-populate fields from MQTT tab if they exist
+        sgProductKeyInput.addEventListener('focus', () => { if (!sgProductKeyInput.value) sgProductKeyInput.value = productKeyInput.value; });
+        sgDeviceKeyInput.addEventListener('focus', () => { if (!sgDeviceKeyInput.value) sgDeviceKeyInput.value = deviceKeyInput.value; });
+        sgDeviceSecretInput.addEventListener('focus', () => { if (!sgDeviceSecretInput.value) sgDeviceSecretInput.value = deviceSecretInput.value; });
+
+    </script>
 </body>
 
 </html>
